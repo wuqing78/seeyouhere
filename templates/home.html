@@ -38,6 +38,8 @@
     </div>
   </header>
 
+  <div class="tagline">{{tr "tagline"}}</div>
+
   {{if .Banned}}
   <div class="door">
     <p><b>{{tr "banned_title"}}</b></p>
@@ -106,8 +108,6 @@
     });
   </script>
   {{else}}
-  <div class="tagline">{{tr "tagline"}}</div>
-
   <div class="window">
     <div class="names">
       {{range .WindowPlates}}<span class="name blue">{{.Name}}</span>{{else}}<span class="name">{{tr "no_one_yet"}}</span>{{end}}
