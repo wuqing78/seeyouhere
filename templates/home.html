@@ -56,7 +56,7 @@
   </div>
 
   <div class="statusbar">
-    <div class="taps">{{tr "bar_left_pre"}}<b id="quota-left">{{.QuotaLeft}}</b>{{tr "bar_left_post"}}{{if gt .Tickets 0}} &middot; <span id="tickets-count">{{.Tickets}}</span> {{if eq .Tickets 1}}{{tr "ticket_one"}}{{else}}{{tr "ticket_many"}}{{end}}{{end}}</div>
+    <div class="taps">{{tr "bar_left_pre"}}<b id="quota-left">{{.QuotaLeft}}</b>{{tr "bar_left_post"}} &middot; {{tr "bar_tapped_pre"}}<span id="tapped-today">{{.TappedYouToday}}</span>{{tr "bar_tapped_post"}}{{if gt .Tickets 0}} &middot; <span id="tickets-count">{{.Tickets}}</span> {{if eq .Tickets 1}}{{tr "ticket_one"}}{{else}}{{tr "ticket_many"}}{{end}}{{end}}</div>
     <div class="lvl">Lv {{.Level}} &middot; {{trf "footer_day" .Days}}</div>
   </div>
   <div class="err" id="tap-err"></div>
@@ -71,6 +71,8 @@
         var m = JSON.parse(e.data);
         if (m.type !== 'tap') return;
         ptsEl.textContent = fmt(m.points);
+        var ttEl = document.getElementById('tapped-today');
+        if (ttEl && typeof m.today === 'number') ttEl.textContent = m.today;
         ptsEl.classList.remove('pulse'); void ptsEl.offsetWidth; ptsEl.classList.add('pulse');
         var plate = document.querySelector('button.name[data-uid="' + m.from + '"]');
         if (plate) {
@@ -133,7 +135,6 @@
 
   {{if .Inside}}
   <div class="links">
-    <a href="/share">{{tr "todays_card"}}</a>
     {{if not .IsGuest}}<a href="#" id="copy-invite">{{tr "copy_invite"}}</a>{{end}}
     {{if .IsAdmin}}<a href="/admin">{{tr "admin_link"}}</a>{{end}}
     <a href="/logout">{{tr "sign_out"}}</a>

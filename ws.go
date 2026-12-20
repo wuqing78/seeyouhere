@@ -56,6 +56,7 @@ type tapEvent struct {
 	From   int64  `json:"from"`
 	Pair   int64  `json:"pair"`   // times the tapper has tapped you today
 	Points int64  `json:"points"` // your new lifetime points total
+	Today  int64  `json:"today"`  // times you have been tapped today, all tappers
 }
 
 func (h *hub) pushTap(toID int64, ev tapEvent) {

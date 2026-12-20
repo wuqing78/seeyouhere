@@ -109,7 +109,6 @@ func main() {
 	mux.HandleFunc("/checkin", a.handleCheckin)
 	mux.HandleFunc("/tap", a.handleTap)
 	mux.HandleFunc("/ws", a.handleWS)
-	mux.HandleFunc("/share", a.handleShare)
 	mux.HandleFunc("/logout", a.handleLogout)
 	mux.HandleFunc("/admin", a.handleAdmin)
 	mux.HandleFunc("/admin/ban", a.handleAdminBan)

@@ -504,9 +504,14 @@ func (a *app) handleTap(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	var pairCount, targetPoints int64
+	var pairCount, targetPoints, targetToday int64
 	if err := tx.QueryRow(`SELECT count FROM taps WHERE day=? AND from_id=? AND to_id=?`,
 		day, u.ID, req.To).Scan(&pairCount); err != nil {
+		writeJSON(w, http.StatusInternalServerError, tapResponse{Error: tr(lang, "err_server")})
+		return
+	}
+	if err := tx.QueryRow(`SELECT COALESCE(SUM(count),0) FROM taps WHERE day=? AND to_id=?`,
+		day, req.To).Scan(&targetToday); err != nil {
 		writeJSON(w, http.StatusInternalServerError, tapResponse{Error: tr(lang, "err_server")})
 		return
 	}
@@ -519,45 +524,8 @@ func (a *app) handleTap(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// The recipient's only signal: their points counter ticks up, live.
-	a.hub.pushTap(req.To, tapEvent{Type: "tap", From: u.ID, Pair: pairCount, Points: targetPoints})
+	a.hub.pushTap(req.To, tapEvent{Type: "tap", From: u.ID, Pair: pairCount, Points: targetPoints, Today: targetToday})
 	writeJSON(w, http.StatusOK, tapResponse{OK: true, QuotaLeft: quotaLeft, Tickets: tickets, MyCount: pairCount})
-}
-
-// ---------------------------------------------------------------------------
-// Daily share card: only the user's own numbers, never who tapped them.
-// ---------------------------------------------------------------------------
-
-type shareData struct {
-	Name        string
-	Days        int
-	TappedToday int64
-	Points      int64
-	TotalHere   int
-	Text        string
-	RefLink     string
-}
-
-func (a *app) handleShare(w http.ResponseWriter, r *http.Request) {
-	u := a.currentUser(r)
-	if u == nil {
-		http.Redirect(w, r, "/auth/google/login", http.StatusFound)
-		return
-	}
-	if u.Name == "" {
-		http.Redirect(w, r, "/setup", http.StatusFound)
-		return
-	}
-	day := dayKey(time.Now())
-	days, _ := attendanceDays(a.db, u.ID)
-	var tappedToday int64
-	_ = a.db.QueryRow(`SELECT COALESCE(SUM(count),0) FROM taps WHERE day=? AND to_id=?`, day, u.ID).Scan(&tappedToday)
-	roster, _ := a.roster(day)
-	text := trf(langOf(r), "share_text", days, tappedToday, u.Points, len(roster))
-	a.render(w, r, "share", shareData{
-		Name: u.Name, Days: days, TappedToday: tappedToday, Points: u.Points,
-		TotalHere: len(roster), Text: text,
-		RefLink: a.cfg.BaseURL + "/?ref=" + u.RefCode,
-	})
 }
 
 // ---------------------------------------------------------------------------
