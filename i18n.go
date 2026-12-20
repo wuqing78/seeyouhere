@@ -185,7 +185,7 @@ var dictEN = map[string]string{
 	"priv_title":        "Privacy — SeeYouHere.today",
 	"priv_tagline":      "Privacy, in plain words.",
 	"priv_h_what":       "What SeeYouHere is",
-	"priv_what":         "SeeYouHere is a small daily check-in experiment. Everyone who steps in on a given day shares one roster: you tap names, names tap you back, and the day resets at 08:00 UTC.",
+	"priv_what":         "SeeYouHere is a small daily check-in experiment. Everyone who steps in on a given day shares one roster: you tap names, names tap you back, and the day resets at midnight, Beijing time.",
 	"priv_h_google":     "Signing in with Google or GitHub",
 	"priv_google1_pre":  "You sign in with Google or GitHub so we never have to handle passwords. Of everything they could tell us, we use and keep exactly one thing: a unique ID number for your account. We do ",
 	"priv_google1_b":    "not",
@@ -215,7 +215,7 @@ var dictEN = map[string]string{
 	"priv_h_delete":     "Keeping and deleting your data",
 	"priv_delete_pre":   "We keep your records while your account exists. If you’d like your account and its data deleted — or you have any privacy question at all — email ",
 	"priv_delete_post":  " and we’ll take care of it.",
-	"priv_updated":      "Last updated: November 18, 2026",
+	"priv_updated":      "Last updated: December 20, 2026",
 }
 
 var dictZH = map[string]string{
@@ -359,7 +359,7 @@ var dictZH = map[string]string{
 	"priv_title":        "隐私 — SeeYouHere.today",
 	"priv_tagline":      "隐私，说人话版。",
 	"priv_h_what":       "SeeYouHere 是什么",
-	"priv_what":         "SeeYouHere 是一个小小的每日报到实验。同一天进来的人共用一份名单：你点别人的名字，别人也点你的，每天 08:00 UTC 重置。",
+	"priv_what":         "SeeYouHere 是一个小小的每日报到实验。同一天进来的人共用一份名单：你点别人的名字，别人也点你的，每天北京时间午夜重置。",
 	"priv_h_google":     "用 Google 或 GitHub 登录",
 	"priv_google1_pre":  "你用 Google 或 GitHub 登录，我们就不用经手密码。它们能告诉我们的信息里，我们只取、也只留一样东西：你账号的一个唯一 ID 号。我们",
 	"priv_google1_b":    "不会",
@@ -389,7 +389,7 @@ var dictZH = map[string]string{
 	"priv_h_delete":     "数据的保存与删除",
 	"priv_delete_pre":   "账号存在期间，我们保存你的记录。如果你想删除账号和数据 — 或有任何隐私问题 — 发邮件到 ",
 	"priv_delete_post":  "，我们会处理。",
-	"priv_updated":      "最后更新：2026 年 11 月 18 日",
+	"priv_updated":      "最后更新：2026 年 12 月 20 日",
 }
 
 var dicts = map[string]map[string]string{"en": dictEN, "zh": dictZH}
