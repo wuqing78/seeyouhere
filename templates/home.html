@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{tr "home_title"}}</title>
-<meta name="description" content="A very boring social network for lonely people: you can only tap names. Check in, tap someone, get tapped back — your total never goes down.">
+<meta name="description" content="{{tr "meta_desc"}}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SeeYouHere">
 <meta property="og:title" content="SeeYouHere.today">
-<meta property="og:description" content="A very boring social network: you can only tap names">
+<meta property="og:description" content="{{tr "og_desc"}}">
 <meta property="og:url" content="https://seeyouhere.today/">
 <meta property="og:image" content="https://seeyouhere.today/static/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SeeYouHere.today">
-<meta name="twitter:description" content="A very boring social network: you can only tap names">
+<meta name="twitter:description" content="{{tr "og_desc"}}">
 <meta name="twitter:image" content="https://seeyouhere.today/static/og.png">
 <script type="application/ld+json">
 {
@@ -21,14 +21,14 @@
   "@type": "WebApplication",
   "name": "SeeYouHere",
   "url": "https://seeyouhere.today",
-  "description": "A very boring social network for lonely people: you can only tap names. Check in, tap someone, get tapped back — your total never goes down.",
+  "description": "{{tr "meta_desc"}}",
   "applicationCategory": "SocialNetworkingApplication",
   "operatingSystem": "Any",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
 }
 </script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/style.css?v=12">
+<link rel="stylesheet" href="/static/style.css?v=13">
 </head>
 <body>
   <header>
@@ -109,7 +109,6 @@
   <div class="tagline">{{tr "tagline"}}</div>
 
   <div class="window">
-    <div class="wlabel"><span>{{tr "window_label"}}</span><span>{{tr "window_glimpse"}}</span></div>
     <div class="names">
       {{range .WindowPlates}}<span class="name blue">{{.Name}}</span>{{else}}<span class="name">{{tr "no_one_yet"}}</span>{{end}}
     </div>
@@ -119,20 +118,13 @@
     </div>
   </div>
 
-  <div class="howline">{{tr "how_line"}}</div>
-
   <div class="door">
     {{if .LoggedIn}}
-    <p>{{tr "outside_pre"}}<b>{{tr "outside_word"}}</b>{{tr "outside_post"}}</p>
     <form method="post" action="/checkin"><button class="imhere" type="submit">I&rsquo;m here</button></form>
-    <div class="micro">{{tr "step_in_micro"}}</div>
     {{else}}
-    <p>{{tr "outside_pre"}}<b>{{tr "outside_word"}}</b>{{tr "outside_post"}}</p>
-    <a class="google" href="/auth/google/login">{{tr "continue_google"}}</a>
-    {{if .GitHubLogin}}<div style="margin-top:10px;"><a class="google" href="/auth/github/login">{{tr "continue_github"}}</a></div>{{end}}
-    <div class="micro">{{tr "signin_micro"}}</div>
+    <a class="google" href="/login">{{tr "login_register_btn"}}</a>
     <div style="margin-top:14px;"><form method="post" action="/guest"><button class="google" type="submit">{{tr "continue_guest"}}</button></form></div>
-    <div class="micro">{{tr "guest_micro"}}</div>
+    <div class="micro oauthline">{{tr "oauth_also"}} <a href="/auth/google/login">Google</a>{{if .GitHubLogin}} &middot; <a href="/auth/github/login">GitHub</a>{{end}}</div>
     {{end}}
   </div>
   {{end}}

@@ -11,13 +11,14 @@ func TestDayKeyBoundary(t *testing.T) {
 		in   time.Time
 		want string
 	}{
-		{time.Date(2026, 11, 18, 7, 59, 59, 0, time.UTC), "2026-11-17"},
-		{time.Date(2026, 11, 18, 8, 0, 0, 0, time.UTC), "2026-11-18"},
-		{time.Date(2026, 11, 18, 0, 0, 0, 0, time.UTC), "2026-11-17"},
-		{time.Date(2026, 11, 18, 23, 30, 0, 0, time.UTC), "2026-11-18"},
-		// Non-UTC input is converted first: 15:59 CST = 07:59 UTC.
-		{time.Date(2026, 11, 18, 15, 59, 0, 0, time.FixedZone("CST", 8*3600)), "2026-11-17"},
-		{time.Date(2026, 11, 18, 16, 0, 0, 0, time.FixedZone("CST", 8*3600)), "2026-11-18"},
+		// Boundary is midnight Beijing time = 16:00 UTC.
+		{time.Date(2026, 11, 18, 15, 59, 59, 0, time.UTC), "2026-11-18"},
+		{time.Date(2026, 11, 18, 16, 0, 0, 0, time.UTC), "2026-11-19"},
+		{time.Date(2026, 11, 18, 0, 0, 0, 0, time.UTC), "2026-11-18"},
+		{time.Date(2026, 11, 18, 23, 30, 0, 0, time.UTC), "2026-11-19"},
+		// Non-UTC input is converted first: 23:59 CST = 15:59 UTC.
+		{time.Date(2026, 11, 18, 23, 59, 0, 0, time.FixedZone("CST", 8*3600)), "2026-11-18"},
+		{time.Date(2026, 11, 19, 0, 0, 0, 0, time.FixedZone("CST", 8*3600)), "2026-11-19"},
 	}
 	for _, c := range cases {
 		if got := dayKey(c.in); got != c.want {

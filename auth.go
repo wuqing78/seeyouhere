@@ -2,7 +2,10 @@ package main
 
 import (
 	"crypto/hmac"
+	"crypto/pbkdf2"
+	"crypto/rand"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -448,6 +451,156 @@ func (a *app) handleGuestEnter(w http.ResponseWriter, r *http.Request) {
 		if n > guests+1000 {
 			http.Error(w, tr(langOf(r), "err_server"), http.StatusInternalServerError)
 			return
+		}
+	}
+	a.setSessionCookie(w, sub)
+	http.Redirect(w, r, "/", http.StatusFound)
+}
+
+// ---------------------------------------------------------------------------
+// Username + password accounts (2026-12-20, when the site re-aimed at
+// Chinese users, for whom Google/GitHub sign-in is unreliable). The
+// username IS the display name — same permanence rules as OAuth names.
+// Identity key "pw:<name_key>" in the google_sub column, like "gh:<id>"
+// and "guest:<random>" before it. No email is collected, so there is no
+// password recovery; the register form says so plainly.
+// ---------------------------------------------------------------------------
+
+const pwIterations = 600000
+
+func hashPassword(pw string) (string, error) {
+	salt := make([]byte, 16)
+	if _, err := rand.Read(salt); err != nil {
+		return "", err
+	}
+	key, err := pbkdf2.Key(sha256.New, pw, salt, pwIterations, 32)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("pbkdf2-sha256$%d$%s$%s", pwIterations,
+		base64.RawStdEncoding.EncodeToString(salt),
+		base64.RawStdEncoding.EncodeToString(key)), nil
+}
+
+func verifyPassword(pw, record string) bool {
+	parts := strings.Split(record, "$")
+	if len(parts) != 4 || parts[0] != "pbkdf2-sha256" {
+		return false
+	}
+	iter, err := strconv.Atoi(parts[1])
+	if err != nil || iter <= 0 {
+		return false
+	}
+	salt, err1 := base64.RawStdEncoding.DecodeString(parts[2])
+	want, err2 := base64.RawStdEncoding.DecodeString(parts[3])
+	if err1 != nil || err2 != nil || len(want) == 0 {
+		return false
+	}
+	key, err := pbkdf2.Key(sha256.New, pw, salt, iter, len(want))
+	if err != nil {
+		return false
+	}
+	return subtle.ConstantTimeCompare(key, want) == 1
+}
+
+// A well-formed record for a password nobody has, so a login attempt for a
+// nonexistent username costs the same time as a real one.
+var dummyPWRecord, _ = hashPassword(randomHex(16))
+
+type loginData struct {
+	ErrorLogin    string
+	ErrorRegister string
+	Username      string
+}
+
+func (a *app) handleLogin(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPost {
+		a.handlePasswordLogin(w, r)
+		return
+	}
+	if a.currentUser(r) != nil {
+		http.Redirect(w, r, "/", http.StatusFound)
+		return
+	}
+	a.render(w, r, "login", loginData{})
+}
+
+func (a *app) handlePasswordLogin(w http.ResponseWriter, r *http.Request) {
+	if !a.limiter.allow(clientIP(r), 30, 10*time.Minute) {
+		http.Error(w, tr(langOf(r), "err_too_many"), http.StatusTooManyRequests)
+		return
+	}
+	username := strings.TrimSpace(r.FormValue("username"))
+	pw := r.FormValue("password")
+	sub := "pw:" + nameKeyOf(username)
+	var record string
+	var banned int
+	err := a.db.QueryRow(`SELECT password_hash, banned FROM users WHERE google_sub=?`, sub).Scan(&record, &banned)
+	if err != nil || record == "" {
+		verifyPassword(pw, dummyPWRecord) // keep the timing uniform
+		a.render(w, r, "login", loginData{ErrorLogin: tr(langOf(r), "err_login"), Username: username})
+		return
+	}
+	if banned != 0 || !verifyPassword(pw, record) {
+		a.render(w, r, "login", loginData{ErrorLogin: tr(langOf(r), "err_login"), Username: username})
+		return
+	}
+	a.setSessionCookie(w, sub)
+	http.Redirect(w, r, "/", http.StatusFound)
+}
+
+func (a *app) handleRegister(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Redirect(w, r, "/login", http.StatusFound)
+		return
+	}
+	ip := clientIP(r)
+	if !a.limiter.allow(ip, 30, 10*time.Minute) || !a.limiter.allow("register:"+ip, 10, 24*time.Hour) {
+		http.Error(w, tr(langOf(r), "err_too_many"), http.StatusTooManyRequests)
+		return
+	}
+	lang := langOf(r)
+	username := strings.TrimSpace(r.FormValue("username"))
+	pw := r.FormValue("password")
+	fail := func(msg string) {
+		a.render(w, r, "login", loginData{ErrorRegister: msg, Username: username})
+	}
+	if msg := validateName(username); msg != "" {
+		fail(msgByEnglish(lang, msg))
+		return
+	}
+	if len([]rune(pw)) < 6 {
+		fail(tr(lang, "err_pw_short"))
+		return
+	}
+	if pw != r.FormValue("password2") {
+		fail(tr(lang, "err_pw_mismatch"))
+		return
+	}
+	var taken int
+	_ = a.db.QueryRow(`SELECT COUNT(*) FROM users WHERE name_key=?`, nameKeyOf(username)).Scan(&taken)
+	if taken > 0 {
+		fail(tr(lang, "msg_taken"))
+		return
+	}
+	record, err := hashPassword(pw)
+	if err != nil {
+		http.Error(w, tr(lang, "err_server"), http.StatusInternalServerError)
+		return
+	}
+	sub := "pw:" + nameKeyOf(username)
+	res, err := a.db.Exec(`INSERT INTO users(google_sub, name, name_key, password_hash, ref_code, created_at) VALUES(?,?,?,?,?,?)`,
+		sub, username, nameKeyOf(username), record, randomHex(5), time.Now().Unix())
+	if err != nil { // most likely the unique name_key index: lost a race
+		fail(tr(lang, "msg_taken"))
+		return
+	}
+	if refCk, err := r.Cookie(refCookieName); err == nil && refCk.Value != "" {
+		if newID, err := res.LastInsertId(); err == nil {
+			var referrerID int64
+			if err := a.db.QueryRow(`SELECT id FROM users WHERE ref_code=?`, refCk.Value).Scan(&referrerID); err == nil && referrerID != newID {
+				_, _ = a.db.Exec(`INSERT OR IGNORE INTO referrals(invitee_id, referrer_id) VALUES(?,?)`, newID, referrerID)
+			}
 		}
 	}
 	a.setSessionCookie(w, sub)

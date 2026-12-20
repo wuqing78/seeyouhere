@@ -100,6 +100,8 @@ func main() {
 	mux.HandleFunc("/auth/github/login", a.handleGitHubLogin)
 	mux.HandleFunc("/auth/github/callback", a.handleGitHubCallback)
 	mux.HandleFunc("/guest", a.handleGuestEnter)
+	mux.HandleFunc("/login", a.handleLogin)
+	mux.HandleFunc("/register", a.handleRegister)
 	mux.HandleFunc("/setup-creds", a.handleSetupCreds)
 	mux.HandleFunc("/setup-github", a.handleSetupGitHub)
 	mux.HandleFunc("/setup", a.handleSetup)

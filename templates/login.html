@@ -1,0 +1,51 @@
+{{define "login"}}<!DOCTYPE html>
+<html lang="{{if eq (curlang) "zh"}}zh-CN{{else}}en{{end}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{tr "login_title"}}</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css?v=13">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="/static/dots.svg?v=3" alt=""><span class="wordmark">SeeYouHere<span class="tld">.today</span></span></a>
+  </header>
+
+  <div class="tagline">{{tr "login_tagline"}}</div>
+
+  <div class="authbox">
+    <h2>{{tr "login_h"}}</h2>
+    <form class="setup" method="post" action="/login">
+      <label for="li-username">{{tr "username_label"}}</label>
+      <input type="text" id="li-username" name="username" value="{{.Username}}" autocomplete="username" maxlength="32">
+      <label for="li-password" style="margin-top:14px;">{{tr "password_label"}}</label>
+      <input type="password" id="li-password" name="password" autocomplete="current-password">
+      {{if .ErrorLogin}}<div class="err">{{.ErrorLogin}}</div>{{end}}
+      <button class="google authbtn" type="submit">{{tr "login_btn"}}</button>
+    </form>
+  </div>
+
+  <div class="authbox">
+    <h2>{{tr "register_h"}}</h2>
+    <form class="setup" method="post" action="/register">
+      <label for="rg-username">{{tr "username_label"}}</label>
+      <input type="text" id="rg-username" name="username" value="{{.Username}}" autocomplete="username" maxlength="32" placeholder="e.g. 海盐, Wren, Echo7">
+      <label for="rg-password" style="margin-top:14px;">{{tr "password_label"}}</label>
+      <input type="password" id="rg-password" name="password" autocomplete="new-password">
+      <label for="rg-password2" style="margin-top:14px;">{{tr "password2_label"}}</label>
+      <input type="password" id="rg-password2" name="password2" autocomplete="new-password">
+      <div class="hint">{{tr "register_hint"}}</div>
+      {{if .ErrorRegister}}<div class="err">{{.ErrorRegister}}</div>{{end}}
+      <button class="google authbtn" type="submit">{{tr "register_btn"}}</button>
+    </form>
+  </div>
+
+  <div class="spacer"></div>
+  <footer>
+    {{template "langswitch" .}}
+    <div class="reset">{{tr "footer_reset"}} &middot; <a href="/about">About</a> &middot; <a href="/privacy">{{tr "privacy_link"}}</a> &middot; <a href="https://github.com/wuqing78/seeyouhere">GitHub</a></div>
+  </footer>
+</body>
+</html>
+{{end}}

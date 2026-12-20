@@ -70,6 +70,17 @@ func migrate(db *sql.DB) error {
 			return err
 		}
 	}
+	// Username+password accounts (2026-12-20): password_hash holds a PBKDF2
+	// record for "pw:<name_key>" identities; empty for OAuth/guest rows.
+	var hasPW int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('users') WHERE name='password_hash'`).Scan(&hasPW); err != nil {
+		return err
+	}
+	if hasPW == 0 {
+		if _, err := db.Exec(`ALTER TABLE users ADD COLUMN password_hash TEXT NOT NULL DEFAULT ''`); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 

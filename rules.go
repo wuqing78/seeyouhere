@@ -12,12 +12,13 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Day boundary: one global Space day for everyone; it flips at 08:00 UTC.
-// dayKey is the calendar date of (nowUTC - 8h).
+// Day boundary: one global Space day for everyone; it flips at midnight
+// Beijing time (16:00 UTC). dayKey is the calendar date of (nowUTC + 8h).
+// (Until 2026-12-20 the boundary was 08:00 UTC, from the English-first era.)
 // ---------------------------------------------------------------------------
 
 func dayKey(t time.Time) string {
-	return t.UTC().Add(-8 * time.Hour).Format("2006-01-02")
+	return t.UTC().Add(8 * time.Hour).Format("2006-01-02")
 }
 
 // ---------------------------------------------------------------------------

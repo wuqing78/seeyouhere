@@ -7,21 +7,22 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Languages: English is the default; Chinese (zh) is selectable. The choice
-// is remembered in the syh_lang cookie. Pages are server-rendered, so each
-// language gets its own parsed template set whose tr/trf/curlang functions
-// close over that language (see main.go). Brand strings — SeeYouHere and the
-// "I'm here" check-in button — are never translated.
+// Languages: Chinese (zh) is the default since the site re-aimed at Chinese
+// users (2026-12-20); English is selectable. The choice is remembered in the
+// syh_lang cookie. Pages are server-rendered, so each language gets its own
+// parsed template set whose tr/trf/curlang functions close over that language
+// (see main.go). Brand strings — SeeYouHere and the "I'm here" check-in
+// button — are never translated.
 // ---------------------------------------------------------------------------
 
 const langCookieName = "syh_lang"
 const langCookieMaxAge = 365 * 24 * 3600 // a year, well past the 30-day floor
 
 func langOf(r *http.Request) string {
-	if ck, err := r.Cookie(langCookieName); err == nil && ck.Value == "zh" {
-		return "zh"
+	if ck, err := r.Cookie(langCookieName); err == nil && ck.Value == "en" {
+		return "en"
 	}
-	return "en"
+	return "zh"
 }
 
 // handleLang records the visitor's language choice, then sends them back
@@ -47,7 +48,7 @@ var dictEN = map[string]string{
 	// shared
 	"points":         "points",
 	"privacy_link":   "Privacy",
-	"footer_reset":   "One Space, one day — resets 08:00 UTC",
+	"footer_reset":   "One Space, one day — resets at midnight, Beijing time",
 	"footer_gather":  "SeeYouHere · a tiny daily gathering",
 	"sign_out":       "Sign out",
 	"err_server":     "Server error.",
@@ -85,22 +86,33 @@ var dictEN = map[string]string{
 	"footer_day":      "day %d",
 
 	// home — window / door
-	"tagline":         "One Space. Everyone who’s here today.",
-	"how_line":        "Tap 'I'm here', tap names, people tap you back. Your total never goes down.",
-	"window_label":    "Through the window",
-	"window_glimpse":  "a glimpse, not the whole Space",
-	"no_one_yet":      "no one here yet — be the first to arrive",
-	"more_inside":     "…and %d more inside",
-	"all_visible":     "everyone’s visible from here — for now",
-	"outside_pre":     "You’re ",
-	"outside_word":    "outside",
-	"outside_post":    ", looking in.",
-	"step_in_micro":   "Step in to see everyone — and to be seen.",
-	"continue_google": "Continue with Google",
-	"continue_github": "Continue with GitHub",
-	"continue_guest":  "Guest mode (no points)",
-	"guest_micro":     "No sign-in at all — the site gives you a guest name; you can tap and be tapped, you just never earn points.",
-	"signin_micro":    "Sign in, pick a name, then step in — see everyone, and be seen.",
+	"tagline":            "One Space. Everyone who’s here today.",
+	"no_one_yet":         "no one here yet — be the first to arrive",
+	"more_inside":        "…and %d more inside",
+	"all_visible":        "everyone’s visible from here — for now",
+	"continue_google":    "Continue with Google",
+	"continue_github":    "Continue with GitHub",
+	"continue_guest":     "Guest mode (no points)",
+	"login_register_btn": "Log in / Register",
+	"oauth_also":         "Or continue with",
+	"meta_desc":          "A very boring social network for lonely people: you can only tap names. Check in, tap someone, get tapped back — your total never goes down.",
+	"og_desc":            "A very boring social network: you can only tap names",
+
+	// username + password accounts
+	"login_title":     "Log in — SeeYouHere.today",
+	"about_title":     "About — SeeYouHere",
+	"login_tagline":   "Welcome back. Or first time here?",
+	"login_h":         "Log in",
+	"register_h":      "Register",
+	"username_label":  "Username",
+	"password_label":  "Password",
+	"password2_label": "Password again",
+	"login_btn":       "Log in",
+	"register_btn":    "Register and come in",
+	"register_hint":   "Your username is your name on the list, and once chosen it can never be changed. Letters, digits and Chinese characters only, up to 16 units wide (a Chinese character counts as 2). Password at least 6 characters — we collect no email, so a forgotten password can't be recovered. Keep it safe.",
+	"err_login":       "Wrong username or password.",
+	"err_pw_short":    "Password must be at least 6 characters.",
+	"err_pw_mismatch": "The two passwords don't match.",
 
 	// setup
 	"setup_title":     "Pick your name — SeeYouHere.today",
@@ -181,6 +193,8 @@ var dictEN = map[string]string{
 	"priv_google2":      "The name other people see is the one you choose yourself at your first sign-in. It can never be changed afterwards — that’s a rule of the Space, not an oversight.",
 	"priv_h_guest":      "Guest mode",
 	"priv_guest":        "You can also walk in as a guest, with no sign-in at all. The site itself invents a random ID and a guest name for you, kept only in a cookie in your browser — nobody gives us anything, because there is nothing to give. Guests never earn points, and clearing that cookie ends that guest for good.",
+	"priv_h_pw":         "Username and password",
+	"priv_pw":           "You can also register with a username and password. The server stores only your username and a cryptographic hash of your password — never the password itself. We collect no email, so a forgotten password cannot be recovered.",
 	"priv_h_record":     "What we record",
 	"priv_rec1":         "Your chosen name, and when your account was created.",
 	"priv_rec2":         "The days you check in (“I’m here”), and the time you checked in.",
@@ -208,7 +222,7 @@ var dictZH = map[string]string{
 	// shared
 	"points":         "积分",
 	"privacy_link":   "隐私",
-	"footer_reset":   "同一个空间，同一天 — 每天 08:00 UTC 重置",
+	"footer_reset":   "同一个空间，同一天 — 每天北京时间午夜重置",
 	"footer_gather":  "SeeYouHere · 一个小小的每日聚会",
 	"sign_out":       "退出登录",
 	"err_server":     "服务器出错了。",
@@ -216,7 +230,7 @@ var dictZH = map[string]string{
 	"err_not_config": "Google 登录还没配置好。",
 
 	// home — chrome
-	"home_title": "SeeYouHere.today — 同一个空间，今天在场的所有人。",
+	"home_title": "SeeYouHere — 人生不相见 动如参与商",
 
 	// home — banned
 	"banned_title": "这个账号已被停用。",
@@ -246,22 +260,33 @@ var dictZH = map[string]string{
 	"footer_day":      "第 %d 天",
 
 	// home — window / door
-	"tagline":         "同一个空间，今天在场的所有人。",
-	"how_line":        "点“I'm here”，点别人的名字，别人也会点你。你的总分永不减少。",
-	"window_label":    "隔着窗户看",
-	"window_glimpse":  "只是瞥一眼，不是整个空间",
-	"no_one_yet":      "还没有人来 — 来做第一个到的",
-	"more_inside":     "……里面还有 %d 人",
-	"all_visible":     "暂时从这里能看到所有人",
-	"outside_pre":     "你在",
-	"outside_word":    "门外",
-	"outside_post":    "，正往里看。",
-	"step_in_micro":   "进来看看所有人 — 也让大家看见你。",
-	"continue_google": "用 Google 登录",
-	"continue_github": "用 GitHub 登录",
-	"continue_guest":  "游客模式（无积分）",
-	"guest_micro":     "完全不用登录 — 系统给你一个游客名字；能点人、也能被点，就是永远没有积分。",
-	"signin_micro":    "先登录，起个名字，再进来 — 看见所有人，也被看见。",
+	"tagline":            "人生不相见 动如参与商",
+	"no_one_yet":         "还没有人来 — 来做第一个到的",
+	"more_inside":        "……里面还有 %d 人",
+	"all_visible":        "暂时从这里能看到所有人",
+	"continue_google":    "用 Google 登录",
+	"continue_github":    "用 GitHub 登录",
+	"continue_guest":     "游客模式（无积分）",
+	"login_register_btn": "登录 / 注册",
+	"oauth_also":         "也可以用",
+	"meta_desc":          "一个非常无聊的社交网络，给孤独的人：你只能点别人的名字。报到，点一个人，别人也会点你 — 你的总分永不减少。",
+	"og_desc":            "一个非常无聊的社交网络：你只能点别人的名字",
+
+	// username + password accounts
+	"login_title":     "登录 — SeeYouHere.today",
+	"about_title":     "关于 — SeeYouHere",
+	"login_tagline":   "欢迎回来。或者，第一次来？",
+	"login_h":         "登录",
+	"register_h":      "注册",
+	"username_label":  "用户名",
+	"password_label":  "密码",
+	"password2_label": "再输一次密码",
+	"login_btn":       "登录",
+	"register_btn":    "注册并进来",
+	"register_hint":   "用户名就是你在名单上的名字，定下来就不能改了。只能用汉字、字母和数字，宽度最多 16（一个汉字算 2）。密码至少 6 位 — 本站不收集邮箱，密码忘了找不回来，请记好。",
+	"err_login":       "用户名或密码不对",
+	"err_pw_short":    "密码至少 6 位",
+	"err_pw_mismatch": "两次输入的密码不一样",
 
 	// setup
 	"setup_title":     "起个名字 — SeeYouHere.today",
@@ -342,6 +367,8 @@ var dictZH = map[string]string{
 	"priv_google2":      "别人看到的名字，是你第一次登录时自己起的。之后永远不能改 — 这是这个空间的规矩，不是疏忽。",
 	"priv_h_guest":      "游客模式",
 	"priv_guest":        "你也可以以游客身份直接进来，完全不用登录。系统自己给你编一个随机 ID 和一个游客名字，只存在你浏览器里的一个 cookie 里 — 没有任何人给我们任何信息，也无从给起。游客永远没有积分；清掉这个 cookie，这个游客就彻底结束了。",
+	"priv_h_pw":         "用户名与密码",
+	"priv_pw":           "你也可以用用户名和密码注册。服务器上只存你的用户名和密码的加密哈希，不存密码本身。我们不收集邮箱，所以密码忘了无法找回。",
 	"priv_h_record":     "我们记录什么",
 	"priv_rec1":         "你起的名字，以及账号创建时间。",
 	"priv_rec2":         "你报到的日子（点“I'm here”），和报到的时间。",

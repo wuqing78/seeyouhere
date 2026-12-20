@@ -49,9 +49,7 @@ header { display:flex; justify-content:space-between; align-items:center; gap:12
   border:1px solid rgba(255,196,120,.35);
   box-shadow: 0 0 60px rgba(255,176,102,.13), inset 0 0 40px rgba(255,190,110,.07);
 }
-.window .wlabel { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#e8cf9f; margin-bottom:14px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-.window .wlabel span:last-child { color:#b7a67f; letter-spacing:1px; text-transform:none; font-size:12px; }
-.names { display:flex; flex-wrap:wrap; gap:9px; }
+.window .window .names { display:flex; flex-wrap:wrap; gap:9px; }
 .fade { margin: 16px -18px 0; padding: 26px 18px 16px; background: linear-gradient(180deg, rgba(38,34,48,0), rgba(23,25,45,.88) 45%, rgba(20,22,40,.97)); border-radius: 0 0 22px 22px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
 .fade .more { font-family: Georgia, serif; font-style:italic; font-size:15px; color:#ddd0b2; }
 .fade .count { font-size:12.5px; color:#a79c86; }
@@ -82,7 +80,6 @@ button.name.pressing { transform: scale(.93); filter: brightness(.95); }
 .err { color:#ff9d8a; font-size:13px; margin-top:6px; min-height:16px; }
 .name.warm { background: rgba(255,203,128,.22); border-color: rgba(255,214,150,.55); color:#fff6e0; }
 .note { margin-top:16px; font-size:12.5px; color:#8f8672; font-style:italic; font-family: Georgia, serif; }
-.howline { text-align:center; color:#cfc4a5; font-size:14.5px; line-height:1.55; margin:20px auto 0; max-width:540px; }
 .door { margin-top:30px; text-align:center; }
 .door p { font-size:14.5px; color:#cfc3ab; margin-bottom:16px; }
 .door p b { color:#f6e8c8; font-weight:600; }
@@ -146,3 +143,13 @@ form.setup .err, .errbox { margin-top:14px; color:#ff9d8a; font-size:14px; backg
 table.admin { width:100%; border-collapse:collapse; margin-top:18px; font-size:13.5px; }
 table.admin th, table.admin td { padding:7px 8px; border-bottom:1px solid rgba(255,255,255,.08); text-align:left; }
 table.admin button { font-size:12px; padding:4px 12px; border-radius:99px; border:1px solid rgba(255,226,170,.4); background:transparent; color:#ffcf8a; cursor:pointer; }
+.authbox { max-width:400px; margin:30px auto 0; width:100%; }
+.authbox h2 { font-family: Georgia, serif; font-size:20px; font-weight:600; color:#f8edd3; margin:0 0 4px; }
+.authbox form.setup { margin-top:14px; }
+form.setup input[type=password] {
+  width:100%; font-size:20px; padding:13px 16px; border-radius:14px; border:1px solid rgba(255,226,170,.3);
+  background: rgba(0,0,0,.25); color:#fdf6e7; font-family: inherit;
+}
+button.google.authbtn { width:100%; margin-top:18px; }
+.door .oauthline { margin-top:20px; }
+.door .oauthline a { color:#bdb098; text-decoration:none; border-bottom:1px dotted rgba(189,176,152,.5); }

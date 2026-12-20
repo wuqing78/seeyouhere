@@ -22,7 +22,7 @@ type app struct {
 }
 
 // render executes the named template in the language the request asks for
-// (syh_lang cookie; English by default).
+// (syh_lang cookie; Chinese by default).
 func (a *app) render(w http.ResponseWriter, r *http.Request, name string, data any) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := a.tmpls[langOf(r)].ExecuteTemplate(w, name, data); err != nil {
@@ -653,7 +653,7 @@ func (a *app) handleSitemap(w http.ResponseWriter, r *http.Request) {
 
 func (a *app) handleRobots(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	_, _ = w.Write([]byte("Sitemap: https://seeyouhere.today/sitemap.xml\n"))
+	_, _ = w.Write([]byte("User-agent: *\nDisallow: /login\nDisallow: /register\n\nSitemap: https://seeyouhere.today/sitemap.xml\n"))
 }
 
 func (a *app) handleHealthz(w http.ResponseWriter, r *http.Request) {
